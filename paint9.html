@@ -19,7 +19,7 @@
   <div class="recipe-page">
     
       <div class="back-wrapper">
-    <a href="yrellag.html" class="back-button">← Назад</a>
+    <a href="yrellag.html" id="run" class="runaway-btn" class="back-button">← Назад</a>
   </div>
    <div class="gallery-container">
     <div class="gallery-image">
@@ -47,7 +47,25 @@
   </div>
   
 <script>
+  const btn = document.getElementById('run');
+  const phrases = [
+    'А нет. нельзя.'
+    'Не смей.'
+    'Я расскажу полиции что ты меня трогал.'
+    'Хватит.'
+    'не хочу.'
+  ];
 
+  let step = 0;
+
+  btn.addEventListener('mouseover', () => {
+    const x = Math.random() * 220 - 110;
+    const y = Math.random() * 120 - 60;
+
+    btn.style.transform = `translate(${x}px, ${y}px)`;
+    btn.textContent = phrases[step % phrases.length];
+    step++;
+  });
   const footerBtn = document.getElementById("footerBtn");
   const footerOverlay = document.getElementById("footerOverlay");
   const closeBtn = document.getElementById("closeFooter");
