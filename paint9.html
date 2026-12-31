@@ -185,7 +185,6 @@
         if (overlap) {
             localStorage.setItem("doorLocked", "false");
             localStorage.removeItem("keyUnlocked");
-            alert("🔓 Вы открыли дверь ключом!");
             location.reload();
         }
     }
@@ -203,11 +202,13 @@
 
   let step = 0;
 
-  btn.addEventListener('mouseover', () => {
-    const x = Math.random() * 220 - 110;
-    const y = Math.random() * 120 - 60;
+   btn.addEventListener('mouseenter', () => {
+    const bounds = btn.getBoundingClientRect();
+    const maxX = Math.max(0, window.innerWidth - bounds.width);
+    const maxY = Math.max(0, window.innerHeight - bounds.height);
 
-    btn.style.transform = `translate(${x}px, ${y}px)`;
+    btn.style.left = `${Math.random() * maxX}px`;
+    btn.style.top = `${Math.random() * maxY}px`;
     btn.textContent = phrases[step % phrases.length];
     step++;
   });
