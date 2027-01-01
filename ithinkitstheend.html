@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конец Галереи</title>
+<style>
+html,body{margin:0;min-height:100%;background:#22303a}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center}
+#cb{width:100%;max-width:420px;padding:12px;box-sizing:border-box;font:18px system-ui,sans-serif;color:#fff}
+#cb .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+#cb b{font:700 26px ui-monospace,monospace}
+#cb .board{display:grid;grid-template-columns:repeat(8,1fr);container-type:inline-size}
+#cb .board div{aspect-ratio:1;display:grid;place-items:center;font-size:9cqw;line-height:1;background:#e8dcc0;cursor:pointer}
+#cb .board div.d{background:#8a6a4f}
+#cb .w{color:#fff;text-shadow:0 0 3px #000,0 0 1px #000}
+#cb .k{color:#111}
+#cb p{min-height:1.4em;margin:8px 0 0;text-align:center}
+</style>
+</head>
+<body>
+<div id="cb">
+<div class="row"><span>Бот (белые) <span id="dots"></span></span><b id="t">999:00</b></div>
+<div class="board"></div>
+<div class="row"><span>Игрок (чёрные)</span><b>999:00</b></div>
+<p id="msg">Сейчас ход белых.</p>
+<p id="wait"></p>
+</div>
+<script>
+(()=>{
+const TEXT='Спасибо что прошёл все головоломки и посмотрел все картины! Если у меня получилось рассмешить тебя хоть один раз то круто. А если ты не посмеялся ни разу то смейся. Я СКАЗАЛ СМЕЙСЯ.';
+const q=s=>document.querySelector('#cb '+s), end=Date.now()+999*60000;
+const back='♜♞♝♚♛♝♞♜';
+const says=['Не ваш ход.','Подождите, бот думает.','Терпи.','Не торопите гроссмейстера.','Бот слишком умный, не торопи его','Ты спешишь или что?'];
+let n=0, over=false;
+for(let i=0;i<64;i++){
+  const r=i>>3, c=i%8, s=document.createElement('div');
+  if((r+c)%2) s.className='d';
+  const p=r==0||r==7 ? back[c] : r==1||r==6 ? '♟\uFE0E' : '';
+  if(p) s.innerHTML=`<span class="${r<2?'w':'k'}">${p}</span>`;
+  s.onclick=()=>{ if(!over) q('#msg').textContent=says[n++%says.length]; };
+  q('.board').append(s);
+}
+setTimeout(()=>q('#wait').textContent=TEXT,30000);
+const timer=setInterval(()=>{
+  const s=Math.max(0,Math.ceil((end-Date.now())/1000));
+  q('#t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  q('#dots').textContent='.'.repeat(s%4);
+  if(!s){ over=true; clearInterval(timer); q('#msg').textContent='Ты потерял 16 часов своей жизни, Поздравляю!'; }
+},250);
+})();
+</script>
+</body>
+</html>
