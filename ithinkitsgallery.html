@@ -145,76 +145,122 @@ showGifBtn.addEventListener('click', () => {
 
     key.style.display = "block";
 
-    let x = parseFloat(localStorage.getItem("keyX")) || (window.innerWidth / 2 - 22.5);
-    let y = parseFloat(localStorage.getItem("keyY")) || 50;
-    let vx = parseFloat(localStorage.getItem("keyVX")) || 0;
-    let vy = parseFloat(localStorage.getItem("keyVY")) || 0;
-    let rot = parseFloat(localStorage.getItem("keyRot")) || 0;
-    let vRot = parseFloat(localStorage.getItem("keyVR")) || 0;
-
-    let isDragging = false;
-    let lastMouseX = 0;
-    let lastMouseY = 0;
+    const KEY_WIDTH = 45;
+    const KEY_HEIGHT = 45;
 
     const gravity = 0.6;
     const bounce = -0.55;
     const friction = 0.98;
     const floorOffset = 34;
 
+    if (key.dataset.physicsInitialized === "true") return;
+    key.dataset.physicsInitialized = "true";
+
+    function readFinite(name, fallback) {
+        const val = parseFloat(localStorage.getItem(name));
+        return Number.isFinite(val) ? val : fallback;
+    }
+
+    let x = readFinite("keyX", window.innerWidth / 2 - KEY_WIDTH / 2);
+    let y = readFinite("keyY", 50);
+    let vx = readFinite("keyVX", 0);
+    let vy = readFinite("keyVY", 0);
+    let rot = readFinite("keyRot", 0);
+    let vRot = readFinite("keyVR", 0);
+
+    let isDragging = false;
+    let isSleeping = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+    let lastSaveTime = 0;
+    let lastTime = performance.now();
+
     function updatePosition() {
-        key.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
+        key.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg)`;
     }
 
-    function saveState() {
-        localStorage.setItem("keyX", x);
-        localStorage.setItem("keyY", y);
-        localStorage.setItem("keyVX", vx);
-        localStorage.setItem("keyVY", vy);
-        localStorage.setItem("keyRot", rot);
-        localStorage.setItem("keyVR", vRot);
+    function saveState(force = false) {
+        const now = performance.now();
+        if (!force && now - lastSaveTime < 120) return;
+        lastSaveTime = now;
+
+        localStorage.setItem("keyX", x.toFixed(2));
+        localStorage.setItem("keyY", y.toFixed(2));
+        localStorage.setItem("keyVX", vx.toFixed(3));
+        localStorage.setItem("keyVY", vy.toFixed(3));
+        localStorage.setItem("keyRot", rot.toFixed(2));
+        localStorage.setItem("keyVR", vRot.toFixed(3));
     }
 
-    function physicsLoop() {
-        if (!isDragging) {
-            vy += gravity;
-            vx *= friction;
-            vy *= friction;
-            
+    function wakeUp() {
+        isSleeping = false;
+        lastTime = performance.now();
+    }
 
-            vRot *= 0.85;
+    function physicsLoop(now) {
+        const rawDt = (now - lastTime) / (1000 / 60);
+        lastTime = now;
+        const dt = Math.min(Math.max(rawDt, 0.1), 2.5);
 
-            x += vx;
-            y += vy;
-            rot += vRot;
+        if (isDragging) {
+            vRot *= Math.pow(0.8, dt);
+            saveState();
+        } else if (!isSleeping) {
+            vy += gravity * dt;
 
-            const keyWidth = 45;
-            const keyHeight = 45;
+            const damp = Math.pow(friction, dt);
+            vx *= damp;
+            vy *= damp;
+            vRot *= Math.pow(0.85, dt);
 
-            if (y + keyHeight > window.innerHeight - floorOffset) {
-                y = window.innerHeight - floorOffset - keyHeight;
+            x += vx * dt;
+            y += vy * dt;
+            rot += vRot * dt;
+
+            const floorY = window.innerHeight - floorOffset - KEY_HEIGHT;
+
+            if (y > floorY) {
+                y = floorY;
                 vy *= bounce;
-                vRot += vx * 0.15; 
+                vRot += vx * 0.15;
+                if (Math.abs(vy) < 0.8) vy = 0;
             }
+
             if (y < 0) {
                 y = 0;
                 vy *= bounce;
-                vx *= 0.8;
+                vx *= Math.pow(0.8, dt);
             }
-        
-            if (x + keyWidth > window.innerWidth) {
-                x = window.innerWidth - keyWidth;
+
+            const maxX = Math.max(0, window.innerWidth - KEY_WIDTH);
+            if (x > maxX) {
+                x = maxX;
                 vx *= bounce;
                 vRot -= vy * 0.15;
             }
+
             if (x < 0) {
                 x = 0;
                 vx *= bounce;
                 vRot += vy * 0.15;
             }
 
-            saveState();
-        } else {
-            vRot *= 0.8;
+            const onFloor = y >= floorY - 0.5;
+            if (
+                onFloor &&
+                Math.abs(vx) < 0.08 &&
+                Math.abs(vy) < 0.08 &&
+                Math.abs(vRot) < 0.08
+            ) {
+                vx = 0;
+                vy = 0;
+                vRot = 0;
+                y = floorY;
+                isSleeping = true;
+                saveState(true);
+            } else {
+                saveState();
+            }
         }
 
         checkDoorUnlock();
@@ -222,44 +268,61 @@ showGifBtn.addEventListener('click', () => {
         requestAnimationFrame(physicsLoop);
     }
 
+    function getPointerCoords(e) {
+        if (e.touches && e.touches.length > 0) {
+            return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+        return { x: e.clientX, y: e.clientY };
+    }
+
     function onStart(e) {
         isDragging = true;
-        const pageX = e.touches ? e.touches[0].clientX : e.clientX;
-        const pageY = e.touches ? e.touches[0].clientY : e.clientY;
-        lastMouseX = pageX;
-        lastMouseY = pageY;
+        wakeUp();
+        const pt = getPointerCoords(e);
+        lastMouseX = pt.x;
+        lastMouseY = pt.y;
         vx = 0;
         vy = 0;
     }
 
     function onMove(e) {
         if (!isDragging) return;
-        const pageX = e.touches ? e.touches[0].clientX : e.clientX;
-        const pageY = e.touches ? e.touches[0].clientY : e.clientY;
+        if (e.cancelable) e.preventDefault();
 
-        const moveX = pageX - lastMouseX;
-        const moveY = pageY - lastMouseY;
+        const pt = getPointerCoords(e);
+        const moveX = pt.x - lastMouseX;
+        const moveY = pt.y - lastMouseY;
 
         vx = moveX;
         vy = moveY;
 
-        let targetRot = moveX * 1.0;
+        const targetRot = moveX * 1.0;
         rot += (targetRot - rot) * 0.3;
         vRot = moveX * 0.3;
 
         x += moveX;
         y += moveY;
 
-        lastMouseX = pageX;
-        lastMouseY = pageY;
+        lastMouseX = pt.x;
+        lastMouseY = pt.y;
     }
 
     function onEnd() {
-        if (isDragging) {
-            isDragging = false;
-            vx *= 1.2;
-            vy *= 1.2;
-        }
+        if (!isDragging) return;
+        isDragging = false;
+        vx *= 1.2;
+        vy *= 1.2;
+        wakeUp();
+    }
+
+    function handleResize() {
+        const floorY = window.innerHeight - floorOffset - KEY_HEIGHT;
+        const maxX = Math.max(0, window.innerWidth - KEY_WIDTH);
+        if (x > maxX) x = maxX;
+        if (x < 0) x = 0;
+        if (y > floorY) y = floorY;
+        wakeUp();
+        updatePosition();
     }
 
     key.addEventListener("mousedown", onStart);
@@ -269,18 +332,21 @@ showGifBtn.addEventListener('click', () => {
     key.addEventListener("touchstart", onStart, { passive: false });
     window.addEventListener("touchmove", onMove, { passive: false });
     window.addEventListener("touchend", onEnd);
+    window.addEventListener("resize", handleResize);
 
     function checkDoorUnlock() {
-        const door = document.querySelector(".door");
-        if (!door || localStorage.getItem("doorLocked") !== "true") return;
+        const targetDoor = document.querySelector(".door");
+        if (!targetDoor || localStorage.getItem("doorLocked") !== "true") return;
 
-        const doorRect = door.getBoundingClientRect();
+        const doorRect = targetDoor.getBoundingClientRect();
         const keyRect = key.getBoundingClientRect();
 
-        const overlap = !(keyRect.right < doorRect.left || 
-                          keyRect.left > doorRect.right || 
-                          keyRect.bottom < doorRect.top || 
-                          keyRect.top > doorRect.bottom);
+        const overlap = !(
+            keyRect.right < doorRect.left ||
+            keyRect.left > doorRect.right ||
+            keyRect.bottom < doorRect.top ||
+            keyRect.top > doorRect.bottom
+        );
 
         if (overlap) {
             localStorage.setItem("doorLocked", "false");
@@ -291,12 +357,13 @@ showGifBtn.addEventListener('click', () => {
             localStorage.removeItem("keyVX");
             localStorage.removeItem("keyVY");
             localStorage.removeItem("keyVR");
-            alert("🔓 Вы открыли дверь ключом!");
+            alert("Вы открыли дверь!");
             location.reload();
         }
     }
 
-    physicsLoop();
+    updatePosition();
+    requestAnimationFrame(physicsLoop);
 })();
   </script>
 </body>
