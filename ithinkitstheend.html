@@ -6,17 +6,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Конец Галереи</title>
 <style>
-html,body{margin:0;min-height:100%;background:#22303a}
-body{min-height:100vh;display:flex;align-items:center;justify-content:center}
-#cb{width:100%;max-width:420px;padding:12px;box-sizing:border-box;font:18px system-ui,sans-serif;color:#fff}
-#cb .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
-#cb b{font:700 26px ui-monospace,monospace}
-#cb .board{display:grid;grid-template-columns:repeat(8,1fr);container-type:inline-size}
-#cb .board div{aspect-ratio:1;display:grid;place-items:center;font-size:9cqw;line-height:1;background:#e8dcc0;cursor:pointer}
-#cb .board div.d{background:#8a6a4f}
-#cb .w{color:#fff;text-shadow:0 0 3px #000,0 0 1px #000}
-#cb .k{color:#111}
-#cb p{min-height:1.4em;margin:8px 0 0;text-align:center}
+#cb {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 12px;
+  background: #22303a;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+}
+#cb .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0;
+}
+#cb b {
+  font-family: "Courier New", monospace;
+  font-size: 26px;
+}
+
+#cb .board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  border: 3px solid #5a4030;
+}
+#cb .board div {
+  aspect-ratio: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #eadfc4;
+  font-size: min(8vw, 36px);
+  line-height: 1;
+  cursor: pointer;
+}
+
+#cb .board div.d {
+  background: #8b6b4e;
+}
+
+#cb .w {
+  color: #fff;
+  text-shadow: 0 0 3px black;
+}
+#cb .k {
+  color: #111;
+}
+#cb p {
+  min-height: 20px;
+  margin: 8px 0 0;
+  text-align: center;
+}
 </style>
 </head>
 <body>
