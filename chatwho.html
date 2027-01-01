@@ -298,7 +298,7 @@ h1 {
                 vy *= bounce;
                 vx *= 0.8;
             }
-            // Столкновение со стенами
+            
             if (x + keyWidth > window.innerWidth) {
                 x = window.innerWidth - keyWidth;
                 vx *= bounce;
@@ -389,7 +389,6 @@ h1 {
             localStorage.removeItem("keyVX");
             localStorage.removeItem("keyVY");
             localStorage.removeItem("keyVR");
-            alert("🔓 Вы открыли дверь ключом!");
             location.reload();
         }
     }
