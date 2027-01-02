@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="/gallery-icon.png" type="image/png" sizes="96x96">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Конец Галереи</title>
+<title>I think this is the end!</title>
 <style>
 #cb {
   max-width: 400px;
@@ -66,7 +66,34 @@ h1 {
 }
 body {
   margin: 0;
+  min-height: 100vh;
   background-image: url("iz_mha.jpeg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+#cb {
+  border-radius: 16px;
+}
+
+#cb .board {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#wait:not(:empty) {
+  animation: appear 2s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>
 </head>
