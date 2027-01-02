@@ -291,6 +291,56 @@
     updatePosition();
     requestAnimationFrame(physicsLoop);
 })();
+      key.addEventListener("mousedown", onStart);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onEnd);
+
+    key.addEventListener("touchstart", onStart, { passive: false });
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onEnd);
+
+    function checkDoorUnlock() {
+        const door = document.querySelector(".door");
+        if (!door || localStorage.getItem("doorLocked") !== "true") return;
+
+        const doorRect = door.getBoundingClientRect();
+        const keyRect = key.getBoundingClientRect();
+
+        const overlap = !(keyRect.right < doorRect.left || 
+                          keyRect.left > doorRect.right || 
+                          keyRect.bottom < doorRect.top || 
+                          keyRect.top > doorRect.bottom);
+
+        if (overlap) {
+            localStorage.setItem("doorLocked", "false");
+            localStorage.removeItem("keyUnlocked");
+            location.reload();
+        }
+    }
+
+    physicsLoop();
+})();
+    const btn = document.getElementById('run');
+  const phrases = [
+    'А нет. нельзя.',
+    'Не смей.',
+    'Я расскажу полиции что ты меня трогал.',
+    'Хватит.',
+    'не хочу.'
+  ];
+
+  let step = 0;
+
+   btn.addEventListener('mouseenter', () => {
+    const bounds = btn.getBoundingClientRect();
+    const maxX = Math.max(0, window.innerWidth - bounds.width);
+    const maxY = Math.max(0, window.innerHeight - bounds.height);
+
+    btn.style.left = `${Math.random() * maxX}px`;
+    btn.style.top = `${Math.random() * maxY}px`;
+    btn.textContent = phrases[step % phrases.length];
+    step++;
+  });
 </script>
 </body>
 </html>
